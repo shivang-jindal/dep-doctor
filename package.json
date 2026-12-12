@@ -22,5 +22,11 @@
     "audit",
     "changelog",
     "maintenance"
+  ],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
   ]
 }

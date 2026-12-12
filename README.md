@@ -1,5 +1,7 @@
 # dep-doctor — the upgrade bot that finishes the job
 
+[![ci](https://github.com/shivang-jindal/dep-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/shivang-jindal/dep-doctor/actions/workflows/ci.yml)
+
 > **Dependabot and Renovate *open* PRs. dep-doctor *lands* them.**
 > It runs your CI, reads the migration guides, writes the actual migration patch,
 > and only opens a PR once your test suite is green.
@@ -7,6 +9,21 @@
 **Archetype:** GitHub Action + self-hostable daemon · **Buzz:** 🔥🔥🔥 · **Moat:** migration data + CI feedback loop
 
 ---
+
+## Install
+
+Requires Node.js >= 20. Zero dependencies — nothing to install besides this package.
+
+```bash snipci="skip reason=install"
+npm install -g dep-doctor    # or: npx dep-doctor --help (no install)
+dep-doctor --help
+```
+
+## 60-second demo
+
+```bash snipci="skip reason=demo"
+node src/cli.js run --outdated dep-doctor.outdated.json --test-cmd "node --test test/"
+```
 
 ## The problem
 
