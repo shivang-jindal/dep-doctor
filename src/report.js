@@ -2,6 +2,46 @@
 
 export const SCHEMA_VERSION = 1;
 
+/**
+ * Structural check for a saved JSON report before rendering it back.
+ * Returns a list of human-readable problems ([] = renderable). The
+ * schemaVersion gate stays with the caller, which owns the CLI wording.
+ * This exists so a hand-edited or truncated report file produces one clean
+ * usage error instead of a renderer stack trace.
+ */
+export function validateReport(report) {
+  if (!report || typeof report !== 'object' || Array.isArray(report)) {
+    return ['expected a JSON object'];
+  }
+  const problems = [];
+  if (typeof report.version !== 'string') problems.push('"version" must be a string');
+  if (typeof report.root !== 'string') problems.push('"root" must be a string');
+  if (!report.baseline || typeof report.baseline !== 'object') {
+    problems.push('"baseline" must be an object');
+  }
+  if (!report.plan || typeof report.plan !== 'object' || !Array.isArray(report.plan.entries)) {
+    problems.push('"plan.entries" must be an array');
+  }
+  if (!Array.isArray(report.results)) {
+    problems.push('"results" must be an array');
+  } else {
+    report.results.forEach((r, i) => {
+      if (!r || typeof r !== 'object') problems.push(`results[${i}] must be an object`);
+      else if (!Array.isArray(r.attempts)) problems.push(`results[${i}].attempts must be an array`);
+    });
+  }
+  if (!report.summary || typeof report.summary !== 'object') {
+    problems.push('"summary" must be an object');
+  }
+  if (!report.budgets || typeof report.budgets !== 'object' || !report.budgets.totals) {
+    problems.push('"budgets.totals" must be present');
+  }
+  if (report.exitCode !== undefined && !Number.isInteger(report.exitCode)) {
+    problems.push('"exitCode" must be an integer when present');
+  }
+  return problems;
+}
+
 export function summarize(results, plan) {
   const summary = { 'already-green': 0, 'will-break': 0, 'needs-human': 0, unknown: 0, skipped: 0 };
   for (const r of results) {

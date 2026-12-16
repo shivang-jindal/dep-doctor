@@ -86,6 +86,20 @@ test('plan: --exclude narrows the plan (dep dropped entirely, counts follow)', (
   assert.equal(payload.counts.excluded, 0);
 });
 
+test('plan: --include narrows the default "*" instead of being a no-op', () => {
+  const { code, stdout, stderr } = run([
+    'plan', '--root', SAMPLE_APP, '--outdated', OUTDATED, '--include', 'left-pad', '--json',
+  ]);
+  assert.equal(code, 0, stderr);
+  const payload = JSON.parse(stdout);
+  const byName = Object.fromEntries(payload.deps.map((d) => [d.name, d]));
+  assert.equal(byName['left-pad'].included, true);
+  assert.equal(byName.zod.included, false, 'a non-matching dep is excluded, not kept by "*"');
+  assert.equal(byName['tiny-lib'].included, false);
+  assert.match(byName.zod.reason, /^not-included:/);
+  assert.equal(payload.counts.included, 1);
+});
+
 test('plan: missing --outdated is a usage error (exit 2)', () => {
   const { code, stderr } = run(['plan', '--root', SAMPLE_APP]);
   assert.equal(code, 2);

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { UsageError } from './errors.js';
 import { runDoctor, TOOL_VERSION, renderJSON, renderMarkdown, renderTerminal } from './run.js';
 import { buildDigest } from './research.js';
-import { SCHEMA_VERSION } from './report.js';
+import { SCHEMA_VERSION, validateReport } from './report.js';
 import { loadConfig } from './config.js';
 import { createOfflineFetch } from './outdated.js';
 import { buildPlan } from './plan.js';
@@ -38,7 +38,7 @@ plan options (planning phase only — never installs, never runs tests):
   --outdated <file>     outdated snapshot file (required; \`npm outdated --json\` shape)
   --test-cmd <cmd>      oracle hint: marks testable candidates \`pending\` instead of \`unknown\`
   --attempts <n>        override budget["attempts-per-dep"]
-  --include <glob>      add an include rule (repeatable)
+  --include <glob>      narrow to this include rule (repeatable; drops the default "*")
   --exclude <glob>      add an exclude rule (repeatable)
   --json                machine-readable output ({deps, counts}) instead of a table
 
@@ -52,7 +52,7 @@ run options:
   --live                attempt runner: git worktree + npm install (network; default is temp-copy)
   --attempts <n>        override budget["attempts-per-dep"]
   --minutes <n>         override budget["minutes-per-dep"]
-  --include <glob>      add an include rule (repeatable)
+  --include <glob>      narrow to this include rule (repeatable; drops the default "*")
   --exclude <glob>      add an exclude rule (repeatable)
   --format <terminal|json>   stdout format (default: terminal)
   --out <file>          write the JSON report to a file
@@ -267,6 +267,12 @@ function cmdReport(opts, io) {
   }
   if (report?.schemaVersion !== SCHEMA_VERSION) {
     throw new UsageError(`unsupported report schemaVersion: ${report?.schemaVersion} (expected ${SCHEMA_VERSION})`);
+  }
+  const problems = validateReport(report);
+  if (problems.length) {
+    throw new UsageError(
+      `report file is not a dep-doctor report:\n  - ${problems.join('\n  - ')}`,
+    );
   }
   const format = validateFormat(opts.format);
   if (format === 'json') io.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

@@ -27,7 +27,7 @@ test('config: dep-doctor.config.json in the target repo is loaded', () => {
   assert.equal(config.ci.timeout, 60);
 });
 
-test('config: flags override file values; include/exclude are additive', () => {
+test('config: flags override file values; --include narrows the wildcard, exclude is additive', () => {
   const { config } = loadConfig({
     root: SAMPLE_APP,
     overrides: { testCmd: 'custom-test', attempts: 5, exclude: ['tiny-lib'], include: ['extra-pkg'] },
@@ -35,8 +35,21 @@ test('config: flags override file values; include/exclude are additive', () => {
   assert.equal(config.ci.test, 'custom-test');
   assert.equal(config.budget['attempts-per-dep'], 5);
   assert.deepEqual(config.update.exclude, ['@acme/*', 'tiny-lib']);
-  assert.ok(config.update.include.includes('*'));
-  assert.ok(config.update.include.includes('extra-pkg'));
+  assert.deepEqual(
+    config.update.include,
+    ['extra-pkg'],
+    'the default "*" is dropped so --include can actually narrow',
+  );
+
+  // Explicit config include rules survive: CLI patterns are unioned on top.
+  const dir = makeTempDir('dep-doctor-config-');
+  try {
+    writeJson(path.join(dir, 'dep-doctor.config.json'), { update: { include: ['@acme/*'] } });
+    const { config: merged } = loadConfig({ root: dir, overrides: { include: ['extra-pkg'] } });
+    assert.deepEqual(merged.update.include, ['@acme/*', 'extra-pkg']);
+  } finally {
+    rmrf(dir);
+  }
 });
 
 test('config: camelCase budget keys are normalized; invalid values are usage errors', () => {

@@ -156,7 +156,14 @@ export function loadConfig({ root, configPath = null, overrides = {} } = {}) {
   if (ov.testCmd != null) merged.ci = { ...merged.ci, test: ov.testCmd };
   if (ov.attempts != null) merged.budget = { ...merged.budget, 'attempts-per-dep': ov.attempts };
   if (ov.minutes != null) merged.budget = { ...merged.budget, 'minutes-per-dep': ov.minutes };
-  if (ov.include && ov.include.length) merged.update = { ...merged.update, include: [...merged.update.include, ...ov.include] };
+  if (ov.include && ov.include.length) {
+    // `--include` must be able to NARROW: appending to the default ["*"] kept
+    // the wildcard, so every dep still matched and the flag was a no-op.
+    // A "*" is redundant next to explicit patterns, so drop it and union the
+    // rest (config include rules still apply).
+    const explicit = merged.update.include.filter((p) => p !== '*');
+    merged.update = { ...merged.update, include: [...new Set([...explicit, ...ov.include])] };
+  }
   if (ov.exclude && ov.exclude.length) merged.update = { ...merged.update, exclude: [...merged.update.exclude, ...ov.exclude] };
 
   return { config: validate(merged), source, warnings };

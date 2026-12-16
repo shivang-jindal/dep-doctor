@@ -224,7 +224,7 @@ node src/cli.js --help
 node src/cli.js run --outdated dep-doctor.outdated.json --test-cmd "node --test test/"   # offline triage + research
 node src/cli.js explain --root . --dep <name> --from <v1> --to <v2>                      # one upgrade's digest
 node src/cli.js report report.json --format md                                           # re-render a saved report
-node --test test/                                                                        # 45 tests
+node --test test/                                                                        # 52 tests
 ```
 
 ## v0 status
@@ -233,15 +233,15 @@ v0 is the **triage-and-research engine** - it decides what an upgrade costs
 and why, before anyone (human or bot) touches code. The patch-generation half
 is the documented v1 story, not a silent gap.
 
-**Shipped, covered by 45 passing tests:**
+**Shipped, covered by 52 passing tests:**
 
 - **Run pipeline**: plan (offline `npm outdated --json` snapshot by default;
   `--registry` opt-in) -> baseline (resolve and record the test oracle) ->
   attempts (budgeted per dep: `--attempts`, `--minutes`) -> research -> report
 - **`plan` command**: the planning phase on its own - parse an `--outdated`
   snapshot, classify each dep (semver class, attempts budget, needs-human),
-  apply include/exclude/majors rules; human table by default, `--json` for
-  `{deps, counts}`
+  apply include/exclude/majors rules (`--include` narrows the default `*` instead
+  of being a no-op); human table by default, `--json` for `{deps, counts}`
 - **Attempt runner**: temp-copy apply by default - the target root is never
   written to; every internal write goes to a temp dir and is reported through
   `onWrite` for auditing; `--live` switches to a git worktree
@@ -251,7 +251,8 @@ is the documented v1 story, not a silent gap.
   `needs-human` default; `--include`/`--exclude` rules; JSON config
   (`dep-doctor.config.json`)
 - **Reports**: terminal, `--json`, `--format md`; `report` re-renders a saved
-  file and exits with its recorded exit code
+  file (validating its shape first - a broken file is one clean usage error, not
+  a stack trace) and exits with its recorded exit code
 - **Tests**: semver math, outdated-snapshot parsing, classification rules,
   digest scanning, budget enforcement with honest partial results, safety
   rails, report formats, exit codes
