@@ -1,4 +1,4 @@
-# dep-doctor — the upgrade bot that finishes the job
+﻿# dep-doctor â€” the upgrade bot that finishes the job
 
 [![ci](https://github.com/shivang-jindal/dep-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/shivang-jindal/dep-doctor/actions/workflows/ci.yml)
 
@@ -6,16 +6,16 @@
 > It runs your CI, reads the migration guides, writes the actual migration patch,
 > and only opens a PR once your test suite is green.
 
-**Archetype:** GitHub Action + self-hostable daemon · **Buzz:** 🔥🔥🔥 · **Moat:** migration data + CI feedback loop
+**Archetype:** GitHub Action + self-hostable daemon Â· **Buzz:** ðŸ”¥ðŸ”¥ðŸ”¥ Â· **Moat:** migration data + CI feedback loop
 
 ---
 
 ## Install
 
-Requires Node.js >= 20. Zero dependencies — nothing to install besides this package.
+Requires Node.js >= 20. Zero dependencies â€” nothing to install besides this package.
 
 ```bash snipci="skip reason=install"
-npm install -g dep-doctor    # or: npx dep-doctor --help (no install)
+npm install -g dep-doctor    # or: npx @nexhigh/dep-doctor --help (no install)
 dep-doctor --help
 ```
 
@@ -30,7 +30,7 @@ node src/cli.js run --outdated dep-doctor.outdated.json --test-cmd "node --test 
 Every team knows this scene:
 
 - **Monday:** Renovate opens 31 PRs.
-- **Tuesday:** 24 of them fail CI for real reasons — a renamed option, a dropped
+- **Tuesday:** 24 of them fail CI for real reasons â€” a renamed option, a dropped
   Node version, a changed default, a removed deep import.
 - **Wednesday:** a human spends half a day reading changelogs and guessing.
 - **Thursday:** 19 PRs are silently closed with "we'll do the big bump later."
@@ -38,7 +38,7 @@ Every team knows this scene:
   CVEs behind because *upgrading has negative expected value.*
 
 The bots optimize for *opening* PRs. The cost lives in *finishing* them. Security
-pressure makes this worse — you must upgrade, but the work is unbounded.
+pressure makes this worse â€” you must upgrade, but the work is unbounded.
 
 Meanwhile the fix is embarrassingly mechanical for a machine that can read
 changelogs, run tests, and see stack traces.
@@ -47,21 +47,21 @@ changelogs, run tests, and see stack traces.
 
 ```bash
 $ dep-doctor run --ecosystem npm
-  ├─ baseline      CI green on main at 4b21ac9            ✅
-  ├─ plan          31 outdated · 24 will break · grouped into 9 PRs
-  ├─ attempt 1     zod 3.22 → 4.1
-  │    CI          ❌  2 failures
-  │                  ZodError: "strict" is not a valid SchemaType option
-  │    research    changelog v4.0 #breaking → `strict` renamed to `passthrough`
-  │                  occurrences: src/api/schemas.ts:14, src/cli/parse.ts:88
-  │    patch       ast-grep: rename option + update type import            ✅
-  │    CI          ❌  1 failure (snapshot mismatch)
-  │    patch       regenerate 3 snapshots via repo script                  ✅
-  │    CI          ✅  214 tests · 6m12s
-  ├─ open PR       #4821  "chore(deps): zod 3.22 → 4.1 (migration included)"
-  │                body: what changed, why the patch, how to verify, rollback
-  └─ summary       9 PRs opened · 5 already green · 4 needed migrations
-                   22 skipped with reasons (needs human: webpack 4 → 5)
+  â”œâ”€ baseline      CI green on main at 4b21ac9            âœ…
+  â”œâ”€ plan          31 outdated Â· 24 will break Â· grouped into 9 PRs
+  â”œâ”€ attempt 1     zod 3.22 â†’ 4.1
+  â”‚    CI          âŒ  2 failures
+  â”‚                  ZodError: "strict" is not a valid SchemaType option
+  â”‚    research    changelog v4.0 #breaking â†’ `strict` renamed to `passthrough`
+  â”‚                  occurrences: src/api/schemas.ts:14, src/cli/parse.ts:88
+  â”‚    patch       ast-grep: rename option + update type import            âœ…
+  â”‚    CI          âŒ  1 failure (snapshot mismatch)
+  â”‚    patch       regenerate 3 snapshots via repo script                  âœ…
+  â”‚    CI          âœ…  214 tests Â· 6m12s
+  â”œâ”€ open PR       #4821  "chore(deps): zod 3.22 â†’ 4.1 (migration included)"
+  â”‚                body: what changed, why the patch, how to verify, rollback
+  â””â”€ summary       9 PRs opened Â· 5 already green Â· 4 needed migrations
+                   22 skipped with reasons (needs human: webpack 4 â†’ 5)
 ```
 
 Key properties:
@@ -69,7 +69,7 @@ Key properties:
 - **Test-gated.** A PR is only opened when *your* suite passes. No more
   red-to-green ritual.
 - **Migration-aware.** It reads release notes, migration guides, and your
-  codebase, then proposes a real patch — AST transforms first, model-assisted
+  codebase, then proposes a real patch â€” AST transforms first, model-assisted
   patching second, human escalation last.
 - **Honest about the hard ones.** Some upgrades are genuinely unbounded. It
   labels those `needs-human` with a research brief instead of spamming you.
@@ -80,7 +80,7 @@ Key properties:
   With dep-doctor, updating = reviewing a green PR with an explanation attached.
   That single change unlocks years of accumulated upgrade debt.
 - **The migration corpus is a compounding moat.** Every successful
-  migration → (library version A→B, error signature, patch) tuple improves
+  migration â†’ (library version Aâ†’B, error signature, patch) tuple improves
   suggestion quality for everyone. Nobody else is collecting that labeled data
   *with a CI-verified outcome*.
 - **It sits on top of the tools people already use.** Configure as a Renovate
@@ -100,8 +100,8 @@ Key properties:
 
 ## Features
 
-**v0 (weekend):** npm ecosystem only. Baseline CI check → `npm outdated` →
-apply bump → run test command → on failure, print the failing test + the
+**v0 (weekend):** npm ecosystem only. Baseline CI check â†’ `npm outdated` â†’
+apply bump â†’ run test command â†’ on failure, print the failing test + the
 changelog diff for the package. No patching yet. Already useful as a triage tool.
 
 **v1:**
@@ -125,22 +125,22 @@ changelog diff for the package. No patching yet. Already useful as a triage tool
 ## Architecture
 
 ```
-┌─────────────────────────── control plane ───────────────────────────┐
-│ scheduler · repo config (.dep-doctor.yml) · budget/cost accounting   │
-└──────────────┬───────────────────────────────────────────────────────┘
-               ▼
-┌─────────────────────────── job pipeline ────────────────────────────┐
-│ 1 baseline      verify main is green (never fix on red)              │
-│ 2 plan          outdated set → groupings → urgency (CVE-aware)       │
-│ 3 provision     ephemeral CI mirror (container, lockfile-hash cache) │
-│ 4 apply bump    package manager, exact version pin                   │
-│ 5 test          full suite · parse failures into structured signals  │
-│ 6 research      changelog · migration guide · repo usage sites      │
-│ 7 patch         strategy chain: codemod → AST rewrite → model patch  │
-│ 8 retest        → loop to 5 while budget remains                     │
-│ 9 open          green PR only · signed · explained · rollback noted  │
-│ 10 record       (lib A→B, error sig, patch) → migration corpus       │
-└──────────────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ control plane â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚ scheduler Â· repo config (.dep-doctor.yml) Â· budget/cost accounting   â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+               â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ job pipeline â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚ 1 baseline      verify main is green (never fix on red)              â”‚
+â”‚ 2 plan          outdated set â†’ groupings â†’ urgency (CVE-aware)       â”‚
+â”‚ 3 provision     ephemeral CI mirror (container, lockfile-hash cache) â”‚
+â”‚ 4 apply bump    package manager, exact version pin                   â”‚
+â”‚ 5 test          full suite Â· parse failures into structured signals  â”‚
+â”‚ 6 research      changelog Â· migration guide Â· repo usage sites      â”‚
+â”‚ 7 patch         strategy chain: codemod â†’ AST rewrite â†’ model patch  â”‚
+â”‚ 8 retest        â†’ loop to 5 while budget remains                     â”‚
+â”‚ 9 open          green PR only Â· signed Â· explained Â· rollback noted  â”‚
+â”‚ 10 record       (lib Aâ†’B, error sig, patch) â†’ migration corpus       â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 Failure signals are **structured**, not scraped from logs: exit codes, test
@@ -150,7 +150,7 @@ names, stack frames, type errors, and lint diagnostics are normalized into a
 The **strategy chain** is deliberately ordered cheapest-first:
 1. pure rename / import move (deterministic, from a versioned strategy library)
 2. codemod from the library's own published migration script (many upstreams
-   ship one — it's the highest-quality signal available)
+   ship one â€” it's the highest-quality signal available)
 3. pattern-based AST rewrite with tests as the oracle
 4. model-assisted patch (opt-in; produces a *diff proposal*, always re-tested)
 5. `needs-human` with a written research brief
@@ -166,7 +166,7 @@ Nothing skips the oracle. **A patch that doesn't turn CI green is not a patch.**
    their config, take over only the failures. Lowest-friction wedge imaginable.
 3. **CVE advisory events.** Publish "the npm ecosystem's most-in-debt packages"
    quarterly; each advisory wave sends people searching for exactly this.
-4. **Migration corpus becomes a public API.** `GET /migration/:pkg/:from/:to` —
+4. **Migration corpus becomes a public API.** `GET /migration/:pkg/:from/:to` â€”
    free for open source, the corpus is your moat and your content.
 
 ## Competitors & wedge
@@ -182,11 +182,11 @@ Nothing skips the oracle. **A patch that doesn't turn CI green is not a patch.**
 
 ## 48-hour MVP
 
-1. **Day 1 AM:** Action that runs on schedule: `npm outdated` → for each package,
-   apply bump in a scratch branch → run the configured test command → collect
+1. **Day 1 AM:** Action that runs on schedule: `npm outdated` â†’ for each package,
+   apply bump in a scratch branch â†’ run the configured test command â†’ collect
    results.
 2. **Day 1 PM:** triage report: which bumps are already green (open PR
-   immediately — instant value), which fail, with the structured failure.
+   immediately â€” instant value), which fail, with the structured failure.
 3. **Day 2 AM:** research step: pull the changelog + GitHub releases for the
    package version range, extract `BREAKING` sections, grep your codebase for
    the symbols mentioned.
