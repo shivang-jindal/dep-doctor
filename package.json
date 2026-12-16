@@ -4,7 +4,7 @@
   "description": "The upgrade bot that finishes the job â€” triage-and-research engine for npm dependency upgrades.",
   "type": "module",
   "bin": {
-    "dep-doctor": "./src/cli.js"
+    "dep-doctor": "src/cli.js"
   },
   "scripts": {
     "test": "node --test test/"
