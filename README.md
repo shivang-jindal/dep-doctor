@@ -233,7 +233,7 @@ v0 is the **triage-and-research engine** - it decides what an upgrade costs
 and why, before anyone (human or bot) touches code. The patch-generation half
 is the documented v1 story, not a silent gap.
 
-**Shipped, covered by 52 passing tests:**
+**Shipped, covered by 56 passing tests:**
 
 - **Run pipeline**: plan (offline `npm outdated --json` snapshot by default;
   `--registry` opt-in) -> baseline (resolve and record the test oracle) ->
@@ -241,7 +241,9 @@ is the documented v1 story, not a silent gap.
 - **`plan` command**: the planning phase on its own - parse an `--outdated`
   snapshot, classify each dep (semver class, attempts budget, needs-human),
   apply include/exclude/majors rules (`--include` narrows the default `*` instead
-  of being a no-op); human table by default, `--json` for `{deps, counts}`
+  of being a no-op), and batch the included set into PR-sized groups by semver
+  class (`groups` in `--json`, a `batches:` summary line; patch/minor first,
+  majors last); human table by default, `--json` for `{deps, counts, groups}`
 - **Attempt runner**: temp-copy apply by default - the target root is never
   written to; every internal write goes to a temp dir and is reported through
   `onWrite` for auditing; `--live` switches to a git worktree
@@ -259,4 +261,4 @@ is the documented v1 story, not a silent gap.
 
 **Deferred (v1+, documented, not silently dropped):** the patch/strategy
 chain itself (the "finishes the job" half), model-assisted edits, PR creation,
-grouped-major detection, and live-registry hardening.
+and live-registry hardening.

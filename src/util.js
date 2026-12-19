@@ -80,6 +80,17 @@ export function versionRangeFor(previous, version) {
   return version;
 }
 
+/** Semver class of an upgrade: major | minor | patch | none | unknown. */
+export function semverClass(current, target) {
+  const a = parseSemver(bareVersion(current));
+  const b = parseSemver(bareVersion(target));
+  if (!a || !b) return 'unknown';
+  if (b.major !== a.major) return 'major';
+  if (b.minor !== a.minor) return 'minor';
+  if (b.patch !== a.patch) return 'patch';
+  return 'none';
+}
+
 /* ----------------------------------- glob ---------------------------------- */
 
 export function globToRegExp(pattern) {

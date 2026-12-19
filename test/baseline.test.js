@@ -128,3 +128,56 @@ test('runBaseline: green and red outcomes from the injected exec', () => {
   assert.equal(timedOut.timedOut, true);
   assert.match(timedOut.output, /timed out after 1s/);
 });
+
+test('parseWorkflowTestCommands: multi-line run blocks are scanned, not treated as "|"', () => {
+  const dir = makeTempDir('dep-doctor-block-');
+  try {
+    fs.mkdirSync(path.join(dir, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, '.github', 'workflows', 'ci.yml'),
+      [
+        'name: CI',
+        'on: [push]',
+        'jobs:',
+        '  test:',
+        '    runs-on: ubuntu-latest',
+        '    steps:',
+        '      - name: install',
+        '        run: npm ci',
+        '      - name: Run the suite',
+        '        run: |',
+        '          npm ci',
+        '          npm test -- --coverage',
+        '  lint:',
+        '    runs-on: ubuntu-latest',
+        '    steps:',
+        '      - run: |',
+        '          npm run lint',
+        '',
+      ].join('\n'),
+    );
+    const cmds = parseWorkflowTestCommands(dir);
+    assert.deepEqual(cmds, ['npm test -- --coverage']);
+    assert.ok(!cmds.includes('|'), 'the block marker must never become a command');
+  } finally {
+    rmrf(dir);
+  }
+});
+
+test('resolveTestCommand: a block-scalar CI file no longer poisons the oracle', () => {
+  const dir = makeTempDir('dep-doctor-block2-');
+  try {
+    fs.mkdirSync(path.join(dir, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, '.github', 'workflows', 'ci.yml'),
+      'name: CI\non: [push]\njobs:\n  test:\n    steps:\n      - run: |\n          npm ci\n          npm test\n',
+    );
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'x', scripts: { test: 'node --test' } }));
+    assert.deepEqual(resolveTestCommand({ root: dir, config: { ci: { test: null } } }), {
+      command: 'node --test',
+      source: 'package.json',
+    });
+  } finally {
+    rmrf(dir);
+  }
+});

@@ -38,7 +38,7 @@ test('plan: sample-app snapshot → classified table rows (semver, attempts, nee
   );
 });
 
-test('plan: --json parses with {deps, counts}; needs-human honors majors: needs-human default', () => {
+test('plan: --json parses with {deps, counts, groups}; needs-human honors majors: needs-human default', () => {
   const dir = makeTempDir('dep-doctor-plan-');
   try {
     writeJson(path.join(dir, 'outdated.json'), {
@@ -49,7 +49,11 @@ test('plan: --json parses with {deps, counts}; needs-human honors majors: needs-
     const { code, stdout } = run(['plan', '--root', dir, '--outdated', path.join(dir, 'outdated.json'), '--json']);
     assert.equal(code, 0);
     const payload = JSON.parse(stdout);
-    assert.deepEqual(Object.keys(payload).sort(), ['counts', 'deps']);
+    assert.deepEqual(Object.keys(payload).sort(), ['counts', 'deps', 'groups']);
+    assert.deepEqual(payload.groups, [
+      { id: 'patch', count: 1, deps: ['left-pad'] },
+      { id: 'major', count: 1, deps: ['zod'] },
+    ]);
     assert.deepEqual(Object.keys(payload.counts).sort(), [
       'excluded', 'included', 'major', 'needsHuman', 'total',
     ]);

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { isFile, matchGlob, majorOf, bareVersion } from './util.js';
+import { isFile, matchGlob, majorOf, bareVersion, semverClass } from './util.js';
 
 const LOCKFILES = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'npm-shrinkwrap.json'];
 
@@ -40,6 +40,28 @@ export function detectLockfiles(root) {
  *
  * Outcomes after attempts: `already-green` | `will-break` | `needs-human`.
  */
+/**
+ * Batch the included entries into PR-sized groups by semver class, in the
+ * order you would land them: patch/minor batches first, majors (the risky
+ * ones) after, unknown last. Names inside a group are sorted.
+ */
+export const GROUP_ORDER = ['patch', 'minor', 'major', 'none', 'unknown'];
+
+export function groupPlan(entries) {
+  const groups = new Map();
+  for (const e of entries) {
+    if (!e.included) continue;
+    const id = semverClass(e.current, e.target);
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(e.name);
+  }
+  return GROUP_ORDER.filter((id) => groups.has(id)).map((id) => ({
+    id,
+    count: groups.get(id).length,
+    deps: groups.get(id).sort(),
+  }));
+}
+
 export function buildPlan({ root, outdated, config, testCommand = null, pkg = null }) {
   if (!pkg && root) {
     const pkgPath = path.join(root, 'package.json');
@@ -98,6 +120,7 @@ export function buildPlan({ root, outdated, config, testCommand = null, pkg = nu
     entries,
     candidates: entries.filter((e) => e.included),
     excluded: entries.filter((e) => !e.included),
+    groups: groupPlan(entries),
     classification: Object.fromEntries(entries.map((e) => [e.name, e.status])),
   };
 }

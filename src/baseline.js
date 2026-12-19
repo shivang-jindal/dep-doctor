@@ -30,10 +30,26 @@ export function parseWorkflowTestCommands(root) {
   const cmds = [];
   for (const file of files) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
+    const lines = text.split(/\r?\n/);
     let inJobs = false;
     let job = '';
     let stepName = '';
-    for (const rawLine of text.split(/\r?\n/)) {
+
+    // Shared candidate rule for one command string.
+    const consider = (rawCmd) => {
+      const cmd = String(rawCmd).replace(/^['"]|['"]$/g, '').replace(/\s+#.*$/, '').trim();
+      if (!cmd || cmd.startsWith('#')) return;
+      // A run: line is an oracle candidate when it looks like a test command
+      // itself, or when it belongs to a test-named job/step and isn't a
+      // bootstrap step (npm ci & friends are not oracles).
+      const context = `${job} ${stepName}`;
+      const isCandidate =
+        CMD_TESTISH.test(cmd) || (CONTEXT_TESTISH.test(context) && !BOOTSTRAP_RE.test(cmd));
+      if (isCandidate) cmds.push(cmd);
+    };
+
+    for (let li = 0; li < lines.length; li++) {
+      const rawLine = lines[li];
       if (/^jobs:\s*$/.test(rawLine)) {
         inJobs = true;
         continue;
@@ -50,17 +66,30 @@ export function parseWorkflowTestCommands(root) {
         stepName = nameMatch[1].replace(/^['"]|['"]$/g, '');
         continue;
       }
-      const runMatch = /^\s*(?:-\s+)?run:\s*(.+?)\s*$/.exec(rawLine);
-      if (runMatch) {
-        let cmd = runMatch[1].replace(/^['"]|['"]$/g, '').replace(/\s+#.*$/, '');
-        if (!cmd) continue;
-        // A run: line is an oracle candidate when it looks like a test command
-        // itself, or when it belongs to a test-named job/step and isn't a
-        // bootstrap step (npm ci & friends are not oracles).
-        const context = `${job} ${stepName}`;
-        const isCandidate =
-          CMD_TESTISH.test(cmd) || (CONTEXT_TESTISH.test(context) && !BOOTSTRAP_RE.test(cmd));
-        if (isCandidate) cmds.push(cmd);
+      const runMatch = /^(\s*)(?:-\s+)?run:\s*(.*?)\s*$/.exec(rawLine);
+      if (!runMatch) continue;
+      const value = runMatch[2];
+      if (/^[|>][-+]?$/.test(value)) {
+        // Block scalar (`run: |` / `run: >`): the command is the indented
+        // body. Treating "|" itself as a command used to poison the oracle,
+        // and the real test command inside the block was never seen.
+        const keyIndent = rawLine.indexOf('run:');
+        const body = [];
+        while (li + 1 < lines.length) {
+          const next = lines[li + 1];
+          if (next.trim() === '') {
+            body.push('');
+            li++;
+            continue;
+          }
+          const indent = next.match(/^\s*/)[0].length;
+          if (indent <= keyIndent) break;
+          body.push(next.trim());
+          li++;
+        }
+        for (const cmdLine of body) consider(cmdLine);
+      } else {
+        consider(value);
       }
     }
   }

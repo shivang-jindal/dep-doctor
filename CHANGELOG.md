@@ -4,8 +4,13 @@ All notable changes to `dep-doctor` are documented here. Format: Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+
+- `plan` now batches the included upgrades into PR-sized groups by semver class (`groups: [{id, count, deps}]` in `--json`, a `batches:` line in the table). Low-risk patch/minor batches come first and major upgrades last, so you can land the safe set while the risky ones are reviewed. Exposed as `groupPlan()` for programmatic use.
+
 ### Fixed
 
+- CI workflow parsing now understands multi-line `run: |` / `run: >` blocks. Previously the block marker `|` itself was collected as a test command (poisoning oracle resolution with an "ambiguous test command" error) and the real command inside the block was never seen. Commands inside a block are now considered line by line, and block bodies are no longer misread as YAML keys.
 - `--include` can now narrow the plan: CLI include patterns replace the default `"*"` (a wildcard is redundant next to explicit patterns), while explicit config include rules are still unioned in. Previously the flag appended to `["*"]` and matched everything. 52 tests.
 
 ### Changed

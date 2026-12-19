@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildPlan, detectLockfiles } from '../src/plan.js';
+import { buildPlan, detectLockfiles, groupPlan } from '../src/plan.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
 import { SAMPLE_APP, readOutdatedFixture, makeTempDir, rmrf, writeJson } from './support.js';
 
@@ -105,4 +105,34 @@ test('plan: lockfile detection (read-only)', () => {
   } finally {
     rmrf(dir);
   }
+});
+
+test('groupPlan: batches included deps by semver class, majors after low-risk work', () => {
+  const groups = groupPlan([
+    { name: 'b-major', current: '1.0.0', target: '2.0.0', included: true },
+    { name: 'a-patch', current: '1.0.0', target: '1.0.1', included: true },
+    { name: 'c-minor', current: '1.0.0', target: '1.1.0', included: true },
+    { name: 'excluded', current: '1.0.0', target: '9.0.0', included: false },
+    { name: 'd-unknown', current: 'workspace:*', target: 'next', included: true },
+  ]);
+  assert.deepEqual(groups, [
+    { id: 'patch', count: 1, deps: ['a-patch'] },
+    { id: 'minor', count: 1, deps: ['c-minor'] },
+    { id: 'major', count: 1, deps: ['b-major'] },
+    { id: 'unknown', count: 1, deps: ['d-unknown'] },
+  ]);
+});
+
+test('buildPlan: exposes the same grouping for the real plan', () => {
+  const plan = buildPlan({
+    root: SAMPLE_APP,
+    outdated,
+    config: cfg({ update: { exclude: [], majors: 'auto' } }),
+    testCommand: 'node verify.js',
+  });
+  const ids = plan.groups.map((g) => g.id);
+  assert.ok(ids.includes('major'), 'zod 3 -> 4 is a major batch');
+  assert.ok(ids.includes('patch'), 'tiny-lib 1.2.0 -> 1.2.1 is a patch batch');
+  const names = plan.groups.flatMap((g) => g.deps);
+  assert.deepEqual(names.sort(), plan.candidates.map((c) => c.name).sort());
 });

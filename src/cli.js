@@ -13,7 +13,7 @@ import { SCHEMA_VERSION, validateReport } from './report.js';
 import { loadConfig } from './config.js';
 import { createOfflineFetch } from './outdated.js';
 import { buildPlan } from './plan.js';
-import { parseSemver, bareVersion, matchesAny } from './util.js';
+import { bareVersion, matchesAny, semverClass } from './util.js';
 
 const EXIT_OK = 0;
 const EXIT_HUMAN = 1;
@@ -126,15 +126,6 @@ function validateFormat(format) {
 }
 
 /** Semver class of an upgrade: major | minor | patch | none | unknown. */
-function semverClass(current, target) {
-  const a = parseSemver(bareVersion(current));
-  const b = parseSemver(bareVersion(target));
-  if (!a || !b) return 'unknown';
-  if (b.major !== a.major) return 'major';
-  if (b.minor !== a.minor) return 'minor';
-  if (b.patch !== a.patch) return 'patch';
-  return 'none';
-}
 
 /**
  * `plan` — the planning phase only: parse the outdated snapshot, classify
@@ -199,7 +190,7 @@ function cmdPlan(opts, io) {
   };
 
   if (opts.json) {
-    io.stdout.write(`${JSON.stringify({ deps, counts }, null, 2)}\n`);
+    io.stdout.write(`${JSON.stringify({ deps, counts, groups: plan.groups }, null, 2)}\n`);
     return EXIT_OK;
   }
 
@@ -222,6 +213,7 @@ function cmdPlan(opts, io) {
     line(headers),
     line(widths.map((w) => '-'.repeat(w))),
     ...rows.map(line),
+    `batches: ${plan.groups.length ? plan.groups.map((g) => `${g.id} ${g.count}`).join(' · ') : 'none'}`,
     `${counts.included} included · ${counts.excluded} excluded · ${counts.major} major · ${counts.needsHuman} needs-human · attempts budget: ${attemptsPerDep}/dep`,
   ];
   io.stdout.write(`${out.join('\n')}\n`);
