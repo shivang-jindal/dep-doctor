@@ -1,6 +1,6 @@
 ﻿{
   "name": "@nexhigh/dep-doctor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The upgrade bot that finishes the job â€” triage-and-research engine for npm dependency upgrades.",
   "type": "module",
   "bin": {

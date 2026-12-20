@@ -4,6 +4,8 @@ All notable changes to `dep-doctor` are documented here. Format: Keep a Changelo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
 ### Added
 
 - `plan` now batches the included upgrades into PR-sized groups by semver class (`groups: [{id, count, deps}]` in `--json`, a `batches:` line in the table). Low-risk patch/minor batches come first and major upgrades last, so you can land the safe set while the risky ones are reviewed. Exposed as `groupPlan()` for programmatic use.

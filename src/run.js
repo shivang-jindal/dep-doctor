@@ -12,7 +12,7 @@ import { SCHEMA_VERSION, renderJSON, renderMarkdown, renderTerminal, summarize }
 import { hashTree, isFile, truncate, bareVersion, matchesAny } from './util.js';
 import { UsageError } from './errors.js';
 
-export const TOOL_VERSION = '0.1.0';
+export const TOOL_VERSION = '0.2.0';
 
 /* ------------------------- injected defaults (live) ------------------------- */
 
